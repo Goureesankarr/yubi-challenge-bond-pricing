@@ -7,7 +7,7 @@ OUT    ?= $(CURDIR)/out
 ## Build the container and run the full pipeline on the sample data (< 3 min).
 run:
 	docker build -t $(IMAGE) .
-	mkdir -p $(OUT) && chmod 777 $(OUT)
+	mkdir -p $(OUT)
 	docker run --rm -v $(OUT):/app/out $(IMAGE)
 	@echo "Report: $(OUT)/report.html"
 

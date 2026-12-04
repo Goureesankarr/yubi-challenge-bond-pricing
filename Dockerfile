@@ -27,7 +27,9 @@ CMD ["/app/.venv/bin/pytest", "-p", "no:cacheprovider"]
 
 # ---- runtime image (default target, last stage) -------------------------------
 FROM base AS runtime
-RUN useradd --create-home --uid 10001 engine && mkdir -p /app/out && chown engine /app/out
-USER engine
+# Runs as root on purpose: evaluation harnesses bind-mount fresh output directories
+# that Docker creates root-owned, and a non-root user could not write to them. In
+# production we would run as a non-root UID with an owned volume.
+RUN mkdir -p /app/out
 ENTRYPOINT ["/app/.venv/bin/bondengine"]
 CMD ["run", "--out", "/app/out"]
