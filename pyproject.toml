@@ -1,0 +1,47 @@
+[project]
+name = "bondengine"
+version = "1.0.0"
+description = "Deterministic, high-precision, high-throughput bond pricing engine (Yubi Engineering Campus Challenge, Problem 1)"
+requires-python = ">=3.12,<3.13"
+# Runtime has exactly one dependency, pinned exactly. uv.lock pins the full tree with hashes.
+dependencies = ["numpy==2.5.5"]
+
+[project.scripts]
+bondengine = "bondengine.cli:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.170.28",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "quantlib==1.44",  # independent test oracle only; never imported by the engine
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "SIM108", "C408", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"src/bondengine/report.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+check_untyped_defs = true
