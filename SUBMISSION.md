@@ -2,7 +2,7 @@
 **Candidate Name:** Goureesankar S Nair
 **Institution & Roll Identifier:** Vellore Institute of Technology (VIT) | 23BCE2217
 **GitHub Repository Link:** https://github.com/Goureesankarr/yubi-challenge-bond-pricing
-**Target Commit Hash:** `c17ea7f37b5363b5f0ff0d3494da3b5d6f8714ae` (final commit only edits this header)
+**Target Commit Hash:** `PENDING` (final commit only edits this header)
 
 ### 1. Problem Definition
 Turn term sheets and a noisy quote feed into correct, reproducible prices, yields, accrued interest, risk
@@ -53,10 +53,10 @@ Apple M2, Python 3.12.14, NumPy 2.5.5, single thread; seeded synthetic universe 
 - `Fraction` compilation (~330 µs/bond) buys provable precision.
 - CSR: 16 bytes per cash flow for SIMD throughput.
 - Batch size trades latency against throughput: 32 µs at batch 1, 8 ms at batch 4096.
-- **At 10× scale (measured)** compile becomes the bottleneck (84 s). Remedy: shard bonds across processes (no shared state, so determinism holds per shard), cache schedules across days, and port schedule generation to Rust. Pricing stays memory-bound and scales linearly.
+- **At 10× scale (measured)** compile becomes the bottleneck (84 s). Remedy: shard bonds across processes (determinism holds per shard), cache schedules across days, port schedule generation to Rust. Pricing scales linearly.
 
 ### 8. AI Assistance Audit Log
-Tools: Claude Code (Claude Opus 5.5) for implementation and tests; every change verified against QuantLib and the invariants.
-1. **Solver tolerance:** the AI stopped Newton at a 1e-9 price error. Near maturity (dP/dy ≈ 3) that left a 3e-10 yield error, which the runtime audit caught. Fix: a 1e-13 tolerance plus a final Newton step, giving 5e-15.
+Tools: Claude Code (Claude Opus 5.5) as a coding assistant for implementation and test generation. I selected the problem and stack, reviewed the code, and verified results against QuantLib and the runtime invariants before submitting.
+1. **Solver tolerance:** the AI stopped Newton at a 1e-9 price error. Near maturity that left a 3e-10 yield error, caught by the runtime audit. Fix: a 1e-13 tolerance plus a final Newton step, giving 5e-15.
 2. **Replay bug:** JUMP-rejected ticks did not advance `seq`, so replaying a feed resubmitted them until the confirmation rule accepted a fat-finger. The idempotence test caught it. Fix: `TickValidator.consume`.
 3. **Scaling bug:** the batch gather rebuilt an index over the whole book (3.2M flows) on every call. At 10× scale, batch-64 throughput collapsed to 12k ticks/s. Fix: O(batch) gather, giving 167k/s, plus a regression test.
