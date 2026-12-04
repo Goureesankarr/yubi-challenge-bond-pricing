@@ -20,7 +20,7 @@ def write_prices_csv(path: Path, snapshot: list[dict[str, Any]]) -> str:
         w.writerow(cols)
         for row in snapshot:
             w.writerow(
-                ["" if row[c] is None else (f"{row[c]:.12f}" if isinstance(row[c], float) else row[c]) for c in cols]
+                ["" if row[c] is None else (f"{row[c]:.10f}" if isinstance(row[c], float) else row[c]) for c in cols]
             )
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

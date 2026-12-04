@@ -19,7 +19,7 @@ The whole thing takes well under 3 minutes: the engine itself runs in about 20 s
 | Command | What it does |
 |---|---|
 | `make run` | Docker build + full pipeline on the sample data |
-| `make test` | Full test suite inside the container (115 tests) |
+| `make test` | Full test suite inside the container (116 tests) |
 | `make local` / `make local-test` | Same without Docker (needs [uv](https://docs.astral.sh/uv/)) |
 | `make lint` | ruff + ruff format + mypy |
 | `make bench` | Large stress benchmark (100k bonds, 1M ticks) |
@@ -106,7 +106,7 @@ YIELD quotes are annual decimals in the bond's compounding. One-sided quotes are
 
 ```bash
 make test        # in Docker
-make local-test  # locally, with a coverage report (~93%)
+make local-test  # locally, with a coverage report (~96%)
 ```
 
 - **Oracle parity**: day counts, TARGET calendar (every day 2000–2060), clean prices and accrued

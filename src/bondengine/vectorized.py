@@ -56,6 +56,7 @@ class CompiledBook:
     accrued: np.ndarray  # (N,)
     floor: np.ndarray  # (N,) value of flows with zero exponent
     _all: np.ndarray = field(init=False, repr=False)
+    _full: _Segs | None = field(init=False, repr=False, default=None)
 
     def __post_init__(self) -> None:
         self._all = np.arange(len(self.ids))
@@ -121,10 +122,20 @@ class _Segs:
 
 
 def _gather(book: CompiledBook, rows: np.ndarray) -> _Segs:
-    full = _Segs(book.amounts, book.exps, np.repeat(book._all, book.n_flows), book.offsets[:-1], book.n_flows)
+    """Working set for ``rows``. Cost is O(flows of the selected bonds), never
+    O(whole book): the full-book view is built once and cached."""
     if rows.size == len(book) and np.array_equal(rows, book._all):
-        return full
-    return full.subset(rows)
+        if book._full is None:
+            book._full = _Segs(
+                book.amounts, book.exps, np.repeat(book._all, book.n_flows), book.offsets[:-1], book.n_flows
+            )
+        return book._full
+    lens = book.n_flows[rows]
+    starts = np.zeros(rows.size, dtype=np.int64)
+    if rows.size:
+        np.cumsum(lens[:-1], out=starts[1:])
+    idx = np.arange(int(lens.sum())) - np.repeat(starts, lens) + np.repeat(book.offsets[rows], lens)
+    return _Segs(book.amounts[idx], book.exps[idx], np.repeat(np.arange(rows.size), lens), starts, lens)
 
 
 def _pv(s: _Segs, y: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

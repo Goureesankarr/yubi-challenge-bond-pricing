@@ -157,9 +157,10 @@ def fair_yields(bonds: list[Bond], trade_date: date, rng: np.random.Generator) -
 def generate_ticks(
     bonds: list[Bond], trade_date: date, n_ticks: int, seed: int = 7, fault_rate: float = 0.03
 ) -> list[dict[str, str]]:
-    """Yields start at a realistic curve-implied level and random-walk in
-    small steps; quotes alternate between clean price and yield form. ``fault_rate`` of ticks are deliberately corrupted (crossed,
-    NaN, unknown id, replayed seq, fat-finger jump, out-of-band)."""
+    """Yields start at a realistic curve-implied level and random-walk in small
+    steps; quotes alternate between clean price and yield form. ``fault_rate``
+    of ticks are deliberately corrupted (crossed, NaN, unknown id, replayed seq,
+    fat-finger jump, out-of-band)."""
     rng = np.random.default_rng(seed)
     n = len(bonds)
     base = fair_yields(bonds, trade_date, rng)

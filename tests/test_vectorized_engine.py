@@ -191,3 +191,18 @@ def test_price_quotes_solved_to_consistent_yield(universe, book):
     eng.on_batch([Tick(1, b.bond_id, QuoteKind.PRICE, clean - 0.05, clean + 0.05)])
     assert eng.state["clean_price"][i] == pytest.approx(clean, abs=1e-10)
     assert eng.state["dirty_price"][i] - eng.state["clean_price"][i] == pytest.approx(float(v.accrued), abs=1e-12)
+
+
+def test_subset_gather_never_materializes_whole_book(universe):
+    """Regression (found by the 200k-bond benchmark): pricing a small batch must
+    cost O(batch flows), not O(book flows). The full-book view is built only
+    when the whole book is requested, and then cached."""
+    from bondengine.vectorized import _gather
+
+    book = compile_book(universe, TD)
+    rows = np.array([5, 17, 99])
+    s = _gather(book, rows)
+    assert book._full is None
+    assert s.A.size == int(book.n_flows[rows].sum())
+    _gather(book, np.arange(len(book)))
+    assert book._full is not None and _gather(book, np.arange(len(book))) is book._full
