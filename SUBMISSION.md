@@ -1,16 +1,16 @@
 **Submission Header:** Problem 1: High-Precision Bond Pricing Engine
-**Candidate Name:** `<FULL NAME>`
-**Institution & Roll Identifier:** `<COLLEGE NAME> | <ROLL NUMBER>`
-**GitHub Repository Link:** `<REPO URL>`
-**Target Commit Hash:** `<COMMIT SHA>`
+**Candidate Name:** Goureesankar S Nair
+**Institution & Roll Identifier:** Vellore Institute of Technology (VIT) | 23BCE2217
+**GitHub Repository Link:** https://github.com/Goureesankarr/yubi-challenge-bond-pricing
+**Target Commit Hash:** `PENDING` (final commit only edits this header)
 
 ### 1. Problem Definition
 Turn term sheets and a noisy quote feed into correct, reproducible prices, yields, accrued interest, risk
 and demand elasticity for thousands of bonds at live speed, despite messy conventions and untrusted input.
 
 ### 2. Solution Approach with use case
-A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds, zeros, sinking funds) and streams quotes:
-1. Term sheets are validated; invalid rows are reported with a reason.
+A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds) and streams quotes:
+1. Term sheets are validated; invalid rows are reported.
 2. Each bond is compiled once into exact cash flows for its settlement date.
 3. Each tick is validated, conflated, solved (price ↔ yield) and risk-measured.
 4. The run audits 7 invariants on its own output and writes CSV, JSON and HTML.
