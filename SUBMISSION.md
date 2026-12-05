@@ -2,11 +2,11 @@
 **Candidate Name:** Goureesankar S Nair
 **Institution & Roll Identifier:** Vellore Institute of Technology (VIT) | 23BCE2217
 **GitHub Repository Link:** https://github.com/Goureesankarr/yubi-challenge-bond-pricing
-**Target Commit Hash:** `d415a7e0dd9430a0d6ba3836558f30e7aeaf1354` (final commit only edits this header)
+**Target Commit Hash:** `PENDING` (final commit only edits this header)
 
 ### 1. Problem Definition
 Turn term sheets and a noisy quote feed into correct, reproducible prices, yields, accrued interest, risk
-and demand elasticity for thousands of bonds at live speed, despite messy conventions and untrusted input.
+and demand elasticity for thousands of bonds at live speed.
 
 ### 2. Solution Approach with use case
 A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds) and streams quotes:
@@ -15,7 +15,7 @@ A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds) and streams quotes:
 3. Each tick is validated, conflated, solved (price ↔ yield) and risk-measured.
 4. The run audits 7 invariants on its own output and writes CSV, JSON and HTML.
 
-**Trade-off:** exact rationals where it is cheap (once per bond per day) and float64 where it is hot (every tick). A 50-digit oracle proves the error is about 1e-14.
+**Trade-off:** exact rationals where cheap (once per bond per day), float64 where hot (every tick); a 50-digit oracle proves ~1e-14 error.
 
 ### 3. User Interface
 `make run` produces an HTML dashboard (KPIs, invariant audit, rejections, price–yield and zero curves, KRDs, elasticity, benchmarks). `bondengine price` returns JSON.
@@ -24,10 +24,10 @@ A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds) and streams quotes:
 - **Model:** P(y)=Σaₖ(1+y/m)^(−m·tₖ), tₖ in the bond's day count (ICMA street convention).
 - **Conventions:** 7 day counts returning exact `Fraction`s (ICMA stub decomposition); rule-based TARGET, US and India calendars; 4 roll rules; backward schedules with EOM, stubs, ex-coupon and amortization.
 - **Solver:** safeguarded Newton (bracket plus bisection fallback). P is strictly decreasing, so convergence is guaranteed; mean 5.1 iterations.
-- **Batch:** cash flows in flat CSR arrays, summed with `np.add.reduceat`. This replaced a padded N×K matrix that wasted 8× the work.
+- **Batch:** flat CSR cash-flow arrays summed with `np.add.reduceat` (a padded N×K matrix wasted 8× the work).
 - **Streaming:** micro-batching, conflation, and adaptive dispatch (scalar for ≤8 bonds, vectorized above). Single writer; ordering by `seq`, never the clock.
 - **Curve:** log-linear discount factors; bootstrap, z-spread, KRDs.
-- **Elasticity:** a uniform-price auction gives s = d ln Q/dy, which bond maths converts to price elasticity ε_P = −s/D_mod. Log-log OLS with HC1 standard errors and a bootstrap CI covers secondary trades.
+- **Elasticity:** a uniform-price auction gives s = d ln Q/dy, which bond maths converts to price elasticity ε_P = −s/D_mod. Secondary trades: log-log OLS with HC1 errors and bootstrap CI.
 
 ### 5. Invariants, Concurrency & Edge Conditions
 116 tests (Hypothesis, 96% coverage); key invariants are re-checked at run time:
@@ -40,14 +40,13 @@ A desk loads 1,000 bonds (G-Secs, NCDs, USTs, Bunds) and streams quotes:
 ### 6. Empirical Benchmarks
 Apple M2, Python 3.12.14, NumPy 2.5.5, single thread; seeded synthetic universe (Nelson–Siegel curves, ~3% faults); medians of repeated runs.
 
-| 20,000 bonds, 323k live cash flows | Result |
-|---|---|
-| Vectorized pricing | **10.1M bonds/s** (15× scalar) |
-| Vectorized yield solves | **935k/s** (16× scalar), max error 5e-15 |
-| Single-tick latency | **p50 32 µs**, p99 96 µs |
-| Throughput (batch 64 / 4096) | **205k / 487k ticks/s** |
-| 10× scale: 200k bonds, 3.2M flows | pricing 9.5M bonds/s; batch-64 167k ticks/s |
-| `make run` (cold Docker build) | 2 min 01 s; engine 18 s |
+At 20,000 bonds (323k live cash flows):
+- Vectorized pricing: **10.1M bonds/s** (15× scalar)
+- Yield solves: **935k/s** (16× scalar), max error 5e-15
+- Single-tick latency: **p50 32 µs**, p99 96 µs
+- Throughput, batch 64 / 4096: **205k / 487k ticks/s**
+- 10× scale (200k bonds): pricing 9.5M bonds/s; batch-64 167k ticks/s
+- `make run` from a cold Docker build: 2 min 02 s (engine 18 s)
 
 ### 7. Trade-Off Analysis & Scalability Limits
 - `Fraction` compilation (~330 µs/bond) buys provable precision.
